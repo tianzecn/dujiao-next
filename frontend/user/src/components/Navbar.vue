@@ -211,7 +211,7 @@ import { useCartStore } from '../stores/cart'
 import { useUserAuthStore } from '../stores/userAuth'
 import { useTheme } from '../utils/theme'
 import { getImageUrl } from '../utils/image'
-import { useNavConfig } from '../composables/useNavConfig'
+import { useNavConfig, type NavItem } from '../composables/useNavConfig'
 import {
   Sun, Moon, ShoppingCart, ClipboardList, LogIn, User, LogOut, Languages,
   EllipsisVertical, X,
@@ -219,6 +219,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
+const props = defineProps<{ blogLabel?: string }>()
 const { t } = useI18n()
 const appStore = useAppStore()
 const cartStore = useCartStore()
@@ -231,10 +232,11 @@ const langOpen = ref(false)
 const scrolled = ref(false)
 const cartBounce = ref(false)
 
-const menuItems = primaryNavItems
+const navLabel = (item: NavItem) => item.key === 'blog' && props.blogLabel ? { ...item, label: props.blogLabel } : item
+const menuItems = computed(() => primaryNavItems.value.map(navLabel))
 
 // Mobile drawer only shows items NOT in the bottom nav (Home, Products, Cart, Me are in bottom nav)
-const mobileDrawerItems = secondaryNavItems
+const mobileDrawerItems = computed(() => secondaryNavItems.value.map(navLabel))
 
 const languages = [
   { code: 'zh-CN', name: '简体中文' },

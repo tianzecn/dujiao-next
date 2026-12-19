@@ -68,6 +68,12 @@ type PaymentService struct {
 	memberLevelSvc          MemberLevelProgressor
 	paymentProviderRegistry paymentcontract.GatewayRegistry
 	resellerAccounting      resellerAccountingTransactions
+	fateaiSvc               FateAIOrderPaidHandler
+}
+
+// FateAIOrderPaidHandler 是支付成功回调通知 FateAI 自动购卡与核销的最小端口。
+type FateAIOrderPaidHandler interface {
+	HandleOrderPaid(orderID uint) error
 }
 
 type MemberLevelProgressor interface {
@@ -127,6 +133,7 @@ type PaymentServiceOptions struct {
 	NotificationService     notificationcontract.NotificationEnqueuer
 	PaymentProviderRegistry paymentcontract.GatewayRegistry
 	ResellerAccounting      resellerAccountingTransactions
+	FateAIService           FateAIOrderPaidHandler
 }
 
 // NewPaymentService 创建支付服务
@@ -149,6 +156,7 @@ func NewPaymentService(opts PaymentServiceOptions) *PaymentService {
 		notificationSvc:         opts.NotificationService,
 		paymentProviderRegistry: opts.PaymentProviderRegistry,
 		resellerAccounting:      opts.ResellerAccounting,
+		fateaiSvc:               opts.FateAIService,
 	}
 }
 

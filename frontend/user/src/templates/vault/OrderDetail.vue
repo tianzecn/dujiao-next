@@ -46,6 +46,8 @@
         </div>
       </div>
 
+      <FateAIRedeemPanel class="mb-[18px]" :order-no="order.order_no" :order-status="order.status" />
+
       <VaultOrderBody
         :order="order"
         variant="user"
@@ -61,6 +63,7 @@ import { useI18n } from 'vue-i18n'
 import { AlertCircle } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import FateAIRedeemPanel from '../../components/FateAIRedeemPanel.vue'
 import VaultOrderBody from './components/VaultOrderBody.vue'
 import { useOrderDetail } from '../../composables/useOrderDetail'
 

@@ -17,6 +17,9 @@ import (
 	downstreamcallbackcredentialreader "github.com/dujiao-next/internal/modules/downstreamcallback/infrastructure/credentialreader"
 	downstreamcallbackorderreader "github.com/dujiao-next/internal/modules/downstreamcallback/infrastructure/orderreader"
 	downstreamcallbackqueue "github.com/dujiao-next/internal/modules/downstreamcallback/infrastructure/queueadapter"
+	fateaiapp "github.com/dujiao-next/internal/modules/fateai/application"
+	fateaiclient "github.com/dujiao-next/internal/modules/fateai/infrastructure/client"
+	fateaiorderadapter "github.com/dujiao-next/internal/modules/fateai/infrastructure/orderadapter"
 	adminapitokenapp "github.com/dujiao-next/internal/modules/identity/adminapitoken/application"
 	notificationapp "github.com/dujiao-next/internal/modules/notification/application"
 	notificationasyncqueue "github.com/dujiao-next/internal/modules/notification/infrastructure/asyncqueue"
@@ -96,6 +99,14 @@ func (c *Container) initIntegrationServices() {
 		Queue:       downstreamQueue,
 		Deliverer:   downstreamcallbackclient.New(),
 	})
+	fateaiAdapter := fateaiorderadapter.New(c.OrderStore, c.ProductRepo, c.FateAIStore)
+	c.FateAIService = fateaiapp.NewService(fateaiapp.Options{
+		Store:        c.FateAIStore,
+		Client:       fateaiclient.NewHTTPClient(0),
+		Orders:       fateaiAdapter,
+		Products:     fateaiAdapter,
+		AppSecretKey: c.Config.App.SecretKey,
+	})
 	c.PaymentService = paymentapp.NewPaymentService(paymentapp.PaymentServiceOptions{
 		OrderStore:              c.OrderStore,
 		ProductRepo:             c.ProductRepo,
@@ -114,6 +125,7 @@ func (c *Container) initIntegrationServices() {
 		NotificationService:     c.NotificationService,
 		PaymentProviderRegistry: c.PaymentProviderRegistry,
 		ResellerAccounting:      c.ResellerAccountingLedger,
+		FateAIService:           c.FateAIService,
 	})
 	c.ProcurementOrderService = procurementapp.NewService(procurementapp.Options{
 		Repository:         c.ProcurementOrderRepo,

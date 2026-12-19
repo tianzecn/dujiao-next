@@ -10,7 +10,7 @@
         <nav class="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
           <router-link to="/" class="transition-colors hover:text-foreground">{{ t('nav.home') }}</router-link>
           <span aria-hidden="true">/</span>
-          <router-link :to="backLink" class="transition-colors hover:text-foreground">{{ post.type === 'blog' ? t('nav.blog') : t('nav.notice') }}</router-link>
+          <router-link :to="backLink" class="transition-colors hover:text-foreground">{{ post.type === 'blog' ? (blogLabel || t('nav.blog')) : t('nav.notice') }}</router-link>
           <span aria-hidden="true">/</span>
           <span class="min-w-0 truncate text-foreground">{{ getLocalizedText(post.title) }}</span>
         </nav>
@@ -18,7 +18,7 @@
         <div class="theme-float rounded-[22px] bg-card p-5 md:rounded-[28px] md:p-10">
           <header>
             <p class="flex items-center gap-2 text-[13px] text-muted-foreground">
-              <span class="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-foreground">{{ post.type === 'blog' ? t('nav.blog') : t('nav.notice') }}</span>
+              <span class="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-foreground">{{ post.type === 'blog' ? (blogLabel || t('nav.blog')) : t('nav.notice') }}</span>
               <time class="tabular-nums">{{ formatDate(post.published_at) }}</time>
             </p>
             <h1 class="post-title mt-4 text-[28px] font-bold md:text-[40px]">{{ getLocalizedText(post.title) }}</h1>
@@ -60,7 +60,7 @@
 
           <footer class="mt-10 border-t pt-6">
             <router-link :to="backLink" class="theme-pill-link pl-2.5 pr-3.5">
-              <ChevronLeft class="h-3.5 w-3.5" aria-hidden="true" />{{ backText }}
+              <ChevronLeft class="h-3.5 w-3.5" aria-hidden="true" />{{ post.type === 'blog' && blogLabel ? blogLabel : backText }}
             </router-link>
           </footer>
         </div>
@@ -70,7 +70,7 @@
         <AlertCircle class="mx-auto mb-5 h-14 w-14 text-muted-foreground" :stroke-width="1.5" />
         <p class="mb-6 text-lg text-muted-foreground">{{ t('blogDetail.notFound') }}</p>
         <Button as-child class="h-11 rounded-full bg-foreground px-6 font-semibold text-background hover:bg-foreground/85">
-          <router-link to="/blog">{{ t('blogDetail.backToBlog') }}</router-link>
+          <router-link to="/blog">{{ blogLabel || t('blogDetail.backToBlog') }}</router-link>
         </Button>
       </div>
     </div>
@@ -85,6 +85,7 @@ import { processHtmlForDisplay } from '../utils/content'
 import { Button } from '@/components/ui/button'
 import { useBlogDetail } from '../composables/useBlogDetail'
 
+defineProps<{ blogLabel?: string }>()
 const { t } = useI18n()
 
 const {

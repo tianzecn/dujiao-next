@@ -715,4 +715,22 @@ export const adminAPI = {
   updatePostCategory: (id: number, data: any) => api.put(`/admin/post-categories/${id}`, data),
   deletePostCategory: (id: number) => api.delete(`/admin/post-categories/${id}`),
   patchPostCategoryStatus: (id: number, is_active: boolean) => api.patch(`/admin/post-categories/${id}/status`, { is_active }),
+
+  // FateAI 自动核销
+  getFateAIConfig: () => api.get('/admin/fateai/config'),
+  updateFateAIConfig: (data: Record<string, unknown>) => api.put('/admin/fateai/config', data),
+  clearFateAIBlock: () => api.post('/admin/fateai/clear-block'),
+  getFateAIAccount: () => api.get('/admin/fateai/account'),
+  getFateAIUpstreamProducts: () => api.get('/admin/fateai/products'),
+  getFateAIBindings: () => api.get('/admin/fateai/bindings'),
+  createFateAIBinding: (data: Record<string, unknown>) => api.post('/admin/fateai/bindings', data),
+  updateFateAIBinding: (id: number, data: Record<string, unknown>) => api.put(`/admin/fateai/bindings/${id}`, data),
+  deleteFateAIBinding: (id: number) => api.delete(`/admin/fateai/bindings/${id}`),
+  attachFateAIOptionalForm: (id: number) => api.post(`/admin/fateai/bindings/${id}/attach-form`),
+  getFateAIPurchases: (params?: Record<string, unknown>) => api.get('/admin/fateai/purchases', { params }),
+  retryFateAIPurchase: (id: number) => api.post(`/admin/fateai/purchases/${id}/retry`),
+  getFateAICards: (params?: Record<string, unknown>) => api.get('/admin/fateai/cards', { params }),
+  refreshFateAICard: (id: number) => api.post(`/admin/fateai/cards/${id}/refresh`),
+  submitFateAICardRedeem: (id: number, data: { account: string; link: string }) => api.post(`/admin/fateai/cards/${id}/redeem`, data),
+  triggerFateAISync: () => api.post('/admin/fateai/sync'),
 }

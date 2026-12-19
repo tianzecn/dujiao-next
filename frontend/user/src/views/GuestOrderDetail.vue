@@ -65,6 +65,8 @@
           </div>
         </div>
 
+        <FateAIRedeemPanel :order-no="order.order_no" :order-status="order.status" :guest-auth="auth" />
+
         <div v-if="order.children && order.children.length > 0"
           class="theme-float rounded-[22px] bg-card p-5 md:p-6">
           <h2 class="mb-4 text-[17px] font-bold">{{ t('orderDetail.childOrdersTitle') }}</h2>
@@ -419,6 +421,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import FateAIRedeemPanel from '../components/FateAIRedeemPanel.vue'
 import { useGuestOrderDetail } from '../composables/useGuestOrderDetail'
 
 const { t } = useI18n()

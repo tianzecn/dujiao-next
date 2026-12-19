@@ -80,6 +80,8 @@
           </div>
         </section>
 
+        <FateAIRedeemPanel :order-no="order.order_no" :order-status="order.status" />
+
         <AtelierOrderBody
           :order="order"
           show-wallet-fields
@@ -123,6 +125,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import EmptyState from '../../components/EmptyState.vue'
 import BreadcrumbNav from '../../components/BreadcrumbNav.vue'
+import FateAIRedeemPanel from '../../components/FateAIRedeemPanel.vue'
 import AtelierOrderBody from './components/AtelierOrderBody.vue'
 import { useOrderDetail } from '../../composables/useOrderDetail'
 

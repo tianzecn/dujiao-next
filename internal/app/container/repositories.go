@@ -15,6 +15,7 @@ import (
 	coupongormstore "github.com/dujiao-next/internal/modules/coupon/infrastructure/gormstore"
 	dashboardgormstore "github.com/dujiao-next/internal/modules/dashboard/infrastructure/gormstore"
 	downstreamcallbackgormstore "github.com/dujiao-next/internal/modules/downstreamcallback/infrastructure/gormstore"
+	fateaigormstore "github.com/dujiao-next/internal/modules/fateai/infrastructure/gormstore"
 	fulfillmentgormstore "github.com/dujiao-next/internal/modules/fulfillment/infrastructure/gormstore"
 	giftcardgormstore "github.com/dujiao-next/internal/modules/giftcard/infrastructure/gormstore"
 	adminstore "github.com/dujiao-next/internal/modules/identity/admin/infrastructure/gormstore"
@@ -85,5 +86,6 @@ func (c *Container) initRepositories() error {
 	c.MemberLevelPriceRepo = memberlevelgormstore.NewPriceStore(db)
 	c.UserProductPriceRepo = memberlevelgormstore.NewUserPriceStore(db)
 	c.MemberLevelUserRepo = memberlevelgormstore.NewUserStore(db)
+	c.FateAIStore = fateaigormstore.New(db)
 	return nil
 }

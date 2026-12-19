@@ -17,6 +17,7 @@ import (
 	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
 	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
 	downstreamcallbackdomain "github.com/dujiao-next/internal/modules/downstreamcallback/domain"
+	fateaidomain "github.com/dujiao-next/internal/modules/fateai/domain"
 	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
 	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
 	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
@@ -99,6 +100,11 @@ func AutoMigrate() error {
 		&memberleveldomain.MemberLevelPrice{},
 		&memberleveldomain.UserProductPrice{},
 		&contentdomain.Media{},
+		&fateaidomain.Config{},
+		&fateaidomain.Binding{},
+		&fateaidomain.Purchase{},
+		&fateaidomain.Card{},
+		&fateaidomain.SyncState{},
 	); err != nil {
 		return err
 	}

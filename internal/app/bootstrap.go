@@ -8,6 +8,7 @@ import (
 	"github.com/dujiao-next/internal/app/jobs"
 	jobconsumer "github.com/dujiao-next/internal/app/jobs/consumer"
 	"github.com/dujiao-next/internal/config"
+	fateaiapp "github.com/dujiao-next/internal/modules/fateai/application"
 )
 
 // BuildRunner 构建服务运行器
@@ -39,6 +40,9 @@ func BuildRunner(cfg *config.Config, mode string) (*Runner, error) {
 			return nil, err
 		}
 		services = append(services, workerService)
+		if dependencies.FateAIService != nil {
+			services = append(services, fateaiapp.NewWorker(dependencies.FateAIService))
+		}
 	}
 
 	// 如果没有服务被启动（例如模式错误或配置导致都没起），应该报错或至少打日志

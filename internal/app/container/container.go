@@ -33,6 +33,8 @@ import (
 	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
 	downstreamcallbackapp "github.com/dujiao-next/internal/modules/downstreamcallback/application"
 	downstreamcallbackcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
+	fateaiapp "github.com/dujiao-next/internal/modules/fateai/application"
+	fateaigormstore "github.com/dujiao-next/internal/modules/fateai/infrastructure/gormstore"
 	fulfillmentapp "github.com/dujiao-next/internal/modules/fulfillment/application"
 	fulfillmentcontract "github.com/dujiao-next/internal/modules/fulfillment/contract"
 	giftcardapp "github.com/dujiao-next/internal/modules/giftcard/application"
@@ -134,6 +136,7 @@ type Container struct {
 	MemberLevelPriceRepo   *memberlevelgormstore.PriceStore
 	MemberLevelUserRepo    memberlevelcontract.UserRepository
 	UserProductPriceRepo   *memberlevelgormstore.UserPriceStore
+	FateAIStore            *fateaigormstore.Store
 
 	// Services
 	AuthzService                  *authz.Service
@@ -197,6 +200,7 @@ type Container struct {
 	AdProxyService                *adproxyapp.Service
 	OrderRiskControlService       *orderriskapp.Service
 	ComplianceService             *complianceapp.Service
+	FateAIService                 *fateaiapp.Service
 
 	PaymentProviderRegistry *paymentprovider.Registry
 }

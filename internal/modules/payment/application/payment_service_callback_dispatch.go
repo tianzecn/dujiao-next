@@ -64,6 +64,17 @@ func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment
 		}
 	}
 
+	// 触发 FateAI 自动购卡与核销（不依赖队列即可调度）
+	if s.fateaiSvc != nil {
+		if err := s.fateaiSvc.HandleOrderPaid(order.ID); err != nil {
+			log.Warnw("payment_enqueue_fateai_failed",
+				"order_id", order.ID,
+				"order_no", order.OrderNo,
+				"error", err,
+			)
+		}
+	}
+
 	if s.queue == nil || !s.queue.Enabled() {
 		return
 	}

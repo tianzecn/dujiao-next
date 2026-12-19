@@ -51,6 +51,11 @@ export const userOrderAPI = {
     detail: (orderNo: string, options?: any) => userApi.get(`/orders/${encodeURIComponent(orderNo)}`, options),
     cancel: (orderNo: string) => userApi.post(`/orders/${encodeURIComponent(orderNo)}/cancel`),
     downloadFulfillment: (orderNo: string) => userApi.get(`/orders/${encodeURIComponent(orderNo)}/fulfillment/download`, { blob: true }),
+    getFateAI: (orderNo: string) => userApi.get(`/orders/${encodeURIComponent(orderNo)}/fateai`, { silentBusinessError: true }),
+    submitFateAIRedeem: (orderNo: string, cardId: number, data: { account: string; link: string }) =>
+        userApi.post(`/orders/${encodeURIComponent(orderNo)}/fateai/cards/${cardId}/redeem`, data, { silentBusinessError: true }),
+    refreshFateAICard: (orderNo: string, cardId: number) =>
+        userApi.post(`/orders/${encodeURIComponent(orderNo)}/fateai/cards/${cardId}/refresh`, {}, { silentBusinessError: true }),
 }
 
 export const guestOrderAPI = {
@@ -80,6 +85,18 @@ export const guestOrderAPI = {
     latestPayment: (params: GuestAuthInput) => {
         const request = withGuestAuth(params, { silentBusinessError: true })
         return userApi.get('/guest/payments/latest', { ...request.options, params: request.payload })
+    },
+    getFateAI: (orderNo: string, params: GuestAuthInput) => {
+        const request = withGuestAuth(params, { silentBusinessError: true })
+        return userApi.get(`/guest/orders/${encodeURIComponent(orderNo)}/fateai`, { ...request.options, params: request.payload })
+    },
+    submitFateAIRedeem: (orderNo: string, cardId: number, data: GuestAuthInput & { account: string; link: string }) => {
+        const request = withGuestAuth(data, { silentBusinessError: true })
+        return userApi.post(`/guest/orders/${encodeURIComponent(orderNo)}/fateai/cards/${cardId}/redeem`, request.payload, request.options)
+    },
+    refreshFateAICard: (orderNo: string, cardId: number, params: GuestAuthInput) => {
+        const request = withGuestAuth(params, { silentBusinessError: true })
+        return userApi.post(`/guest/orders/${encodeURIComponent(orderNo)}/fateai/cards/${cardId}/refresh`, request.payload, request.options)
     },
 }
 

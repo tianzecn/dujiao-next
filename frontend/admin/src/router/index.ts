@@ -316,6 +316,12 @@ const routes = [
         meta: { permission: 'GET:/admin/procurement-orders' },
       },
       {
+        path: 'fateai',
+        name: 'fateai',
+        component: () => import('@/views/admin/FateAI.vue'),
+        meta: { permission: 'GET:/admin/fateai/config' },
+      },
+      {
         path: 'reconciliation',
         name: 'reconciliation',
         component: () => import('@/views/admin/Reconciliation.vue'),

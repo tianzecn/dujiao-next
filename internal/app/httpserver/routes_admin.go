@@ -20,6 +20,7 @@ import (
 	contenttransport "github.com/dujiao-next/internal/modules/content/transport/http"
 	coupontransport "github.com/dujiao-next/internal/modules/coupon/transport/http"
 	dashboardtransport "github.com/dujiao-next/internal/modules/dashboard/transport/http"
+	fateaitransport "github.com/dujiao-next/internal/modules/fateai/transport/http"
 	fulfillmenttransport "github.com/dujiao-next/internal/modules/fulfillment/transport/http"
 	giftcardtransport "github.com/dujiao-next/internal/modules/giftcard/transport/http"
 	adminapitokentransport "github.com/dujiao-next/internal/modules/identity/adminapitoken/transport/http"
@@ -199,6 +200,9 @@ func registerAdminRoutes(
 
 	// 采购单管理
 	procurementtransport.RegisterAdminRoutes(authorized, adminProcurementHandler)
+
+	// FateAI 自动核销管理
+	fateaitransport.RegisterAdminRoutes(authorized, fateaitransport.NewAdminHandler(c.FateAIService))
 
 	// 对账管理
 	reconciliationtransport.RegisterAdminRoutes(paymentProtected, reconciliationtransport.NewAdminHandler(c.ReconciliationService))

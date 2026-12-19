@@ -13,6 +13,7 @@ import (
 	categoryhttp "github.com/dujiao-next/internal/modules/catalog/category/transport/http"
 	producthttp "github.com/dujiao-next/internal/modules/catalog/product/transport/http"
 	contenttransport "github.com/dujiao-next/internal/modules/content/transport/http"
+	fateaitransport "github.com/dujiao-next/internal/modules/fateai/transport/http"
 	giftcardtransport "github.com/dujiao-next/internal/modules/giftcard/transport/http"
 	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
 	memberleveltransport "github.com/dujiao-next/internal/modules/memberlevel/transport/http"
@@ -85,6 +86,7 @@ func registerStorefrontRoutes(
 	}
 
 	// 游客接口
+	fateaiStorefrontHandler := fateaitransport.NewStorefrontHandler(c.FateAIService)
 	guest := storefront.Group("/guest")
 	guestRead := guest.Group("")
 	guestRead.Use(middleware.RateLimitMiddleware(redisClient, guestReadRule, middleware.KeyByIP))
@@ -92,6 +94,7 @@ func registerStorefrontRoutes(
 		ordertransport.RegisterGuestPreviewRoute(guestRead, orderPreviewHandler)
 		ordertransport.RegisterGuestReadRoutes(guestRead, guestOrderHandler)
 		paymenttransport.RegisterGuestLatestRoute(guestRead, paymentLatestHandler)
+		fateaitransport.RegisterGuestReadRoutes(guestRead, fateaiStorefrontHandler)
 	}
 	guestWrite := guest.Group("")
 	guestWrite.Use(middleware.RateLimitMiddleware(redisClient, guestWriteRule, middleware.KeyByIP))
@@ -99,6 +102,7 @@ func registerStorefrontRoutes(
 		ordertransport.RegisterGuestCreateRoute(guestWrite, orderCreateHandler)
 		ordertransport.RegisterGuestCreateAndPayRoute(guestWrite, orderCreateHandler)
 		paymenttransport.RegisterGuestWriteRoutes(guestWrite, paymentWriteHandler)
+		fateaitransport.RegisterGuestWriteRoutes(guestWrite, fateaiStorefrontHandler)
 	}
 
 	// 注册 / 忘记密码 / 发送验证码：按 IP 计数，共享出口 IP（NAT）下一次完整流程就要 2~4 次请求，
@@ -149,6 +153,7 @@ func registerStorefrontRoutes(
 		ordertransport.RegisterUserPaymentChannelsRoute(user, userOrderHandler)
 		ordertransport.RegisterUserReadRoutes(user, userOrderHandler)
 		ordertransport.RegisterUserCancelRoute(user, userOrderHandler)
+		fateaitransport.RegisterUserRoutes(user, fateaiStorefrontHandler)
 		paymenttransport.RegisterUserWriteRoutes(user, paymentWriteHandler)
 		paymenttransport.RegisterUserLatestRoute(user, paymentLatestHandler)
 		wallettransport.RegisterUserRoutes(user, userWalletHandler)

@@ -448,6 +448,12 @@ const navGroups = computed<NavGroup[]>(() => {
           permission: 'GET:/admin/procurement-orders',
         },
         {
+          label: t('admin.navItems.fateai'),
+          to: '/fateai',
+          icon: ShieldCheck,
+          permission: 'GET:/admin/fateai/config',
+        },
+        {
           label: t('admin.navItems.reconciliation'),
           to: '/reconciliation',
           icon: ClipboardCheck,

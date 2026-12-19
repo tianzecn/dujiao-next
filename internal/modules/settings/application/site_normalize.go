@@ -345,13 +345,15 @@ func normalizeSiteDefaultTheme(raw interface{}) string {
 	}
 }
 
-// normalizeStorefrontTemplate 归一化店面模板，允许 "classic"、"vault" 或 "atelier"，默认 "classic"。
+// normalizeStorefrontTemplate 归一化店面模板，未识别的值回退到默认模板。
 func normalizeStorefrontTemplate(raw interface{}) string {
 	switch normalizeSettingText(raw) {
 	case constants.StorefrontTemplateVault:
 		return constants.StorefrontTemplateVault
 	case constants.StorefrontTemplateAtelier:
 		return constants.StorefrontTemplateAtelier
+	case constants.StorefrontTemplateKYC:
+		return constants.StorefrontTemplateKYC
 	default:
 		return constants.StorefrontTemplateDefault
 	}
