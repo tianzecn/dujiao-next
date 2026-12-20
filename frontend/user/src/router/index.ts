@@ -18,6 +18,7 @@ const paymentViewLoader: RouteComponentLoader = () => import('../views/Payment.v
 const blogViewLoader: RouteComponentLoader = () => import('../views/Blog.vue')
 const noticeViewLoader: RouteComponentLoader = () => import('../views/Notice.vue')
 const loginViewLoader: RouteComponentLoader = () => import('../views/auth/Login.vue')
+const fateAIRedeemViewLoader: RouteComponentLoader = () => import('../views/FateAIRedeem.vue')
 const resellerLayoutLoader: RouteComponentLoader = () => import('../views/reseller/ResellerConsoleLayout.vue')
 
 const routeWarmupLoaders: RouteComponentLoader[] = [
@@ -126,6 +127,11 @@ const router = createRouter({
             path: '/',
             name: 'home',
             component: templateView('Home', homeViewLoader),
+        },
+        {
+            path: '/fateai/redeem',
+            name: 'fateai-redeem',
+            component: fateAIRedeemViewLoader,
         },
         {
             path: '/products',

@@ -294,7 +294,8 @@
     "guestOrders": "游客查单",
     "logout": "退出",
     "selectLanguage": "选择语言",
-    "more": "更多"
+    "more": "更多",
+    "redeemCenter": "自助核销"
   },
   "toast": {
     "addedToCart": "已加入购物车"
@@ -1875,5 +1876,26 @@
       "manual_review": "人工审核中",
       "voided": "已作废"
     }
+  },
+  "fateaiPublic": {
+    "eyebrow": "KYC · 核销中心",
+    "title": "自助核销卡密",
+    "subtitle": "输入卡密、账户和验证长链接，系统会将核销请求发送给 FateAI 处理。",
+    "cardCodeLabel": "卡密",
+    "cardCodePlaceholder": "PER-XXXX-XXXX-XXXX",
+    "cardCodeHint": "请输入完整卡密，包含前缀和分隔符。",
+    "accountLabel": "需要通过 KYC 的账户邮箱或组织 ID",
+    "accountPlaceholder": "user (at) example.com 或组织 ID",
+    "accountHint": "请填写实际要完成 KYC 的 Claude 账户。",
+    "linkLabel": "验证链接",
+    "linkHelp": "如何获取？",
+    "linkPlaceholder": "粘贴以 https:// 开头的完整验证长链接",
+    "linkHint": "请在官方页面生成完整长链接。链接通常只能使用一次，失败后请重新生成。",
+    "submit": "提交核销",
+    "submitting": "提交中...",
+    "validationError": "请填写卡密、账户，并输入以 https:// 开头的验证链接。",
+    "submitFailed": "提交核销失败，请检查资料后重试。",
+    "resultTitle": "核销状态",
+    "privacyHint": "验证链接只会用于本次核销，不会显示在公开页面。"
   }
 }

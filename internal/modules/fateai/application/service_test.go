@@ -683,6 +683,43 @@ func TestRetryableFailedRedeemGeneratesNewIdempotencyKey(t *testing.T) {
 	}
 }
 
+func TestSubmitCardRedeemPublicUsesCardCodeAndHidesOrderData(t *testing.T) {
+	store := newMemoryStore()
+	_ = store.CreateCardsAndMarkPurchased(1, nil, []fateaidomain.Card{{
+		PurchaseID:   1,
+		LocalOrderID: 301,
+		LocalOrderNo: "DJ202612190003",
+		Seq:          1,
+		CardCode:     "PER-PUBLIC-1111",
+		CardStatus:   "unused",
+		RedeemState:  fateaidomain.RedeemStateNotSubmitted,
+		Retryable:    true,
+	}})
+	client := &fakeClient{
+		submitFn: func(req fateaicontract.RedeemSubmitRequest) (*fateaicontract.RedeemSubmitResponse, error) {
+			now := time.Now().UTC()
+			return &fateaicontract.RedeemSubmitResponse{Redeem: fateaicontract.RedeemRecord{
+				CardCode: req.CardCode, CardStatus: "locked", State: "queued", UpdatedAt: &now,
+			}}, nil
+		},
+	}
+	svc := NewService(Options{
+		Store: store, Client: client, AppSecretKey: "test-secret-key",
+		EnvAPIKeyFunc: func() string { return "fk_live_test_key_123456" },
+	})
+
+	view, err := svc.SubmitCardRedeemPublic(context.Background(), "PER-PUBLIC-1111", "buyer@example.com", "https://verify.example.com/session/public")
+	if err != nil {
+		t.Fatalf("SubmitCardRedeemPublic: %v", err)
+	}
+	if view.RedeemState != fateaidomain.RedeemStateQueued || view.CardStatus != "locked" {
+		t.Fatalf("unexpected public redeem view: %+v", view)
+	}
+	if client.submitCalls[0].CardCode != "PER-PUBLIC-1111" {
+		t.Fatalf("unexpected card code submitted: %+v", client.submitCalls[0])
+	}
+}
+
 func (m *memoryStore) CreateBindingWithReturn(b *fateaidomain.Binding) (*fateaidomain.Binding, error) {
 	if err := m.CreateBinding(b); err != nil {
 		return nil, err

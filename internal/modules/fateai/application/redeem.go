@@ -76,6 +76,31 @@ type OrderFateAIView struct {
 	Cards     []CardView            `json:"cards"`
 }
 
+// PublicRedeemView 是公開自助核銷中心使用的最小回應，避免暴露本地訂單資料。
+type PublicRedeemView struct {
+	CardStatus    string     `json:"card_status"`
+	RedeemState   string     `json:"redeem_state"`
+	Retryable     bool       `json:"retryable"`
+	CanSubmit     bool       `json:"can_submit"`
+	AttemptCount  int        `json:"attempt_count"`
+	RedeemedAt    *time.Time `json:"redeemed_at,omitempty"`
+	RedeemMessage string     `json:"redeem_message,omitempty"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+}
+
+func toPublicRedeemView(view CardView) PublicRedeemView {
+	return PublicRedeemView{
+		CardStatus:    view.CardStatus,
+		RedeemState:   view.RedeemState,
+		Retryable:     view.Retryable,
+		CanSubmit:     view.CanSubmit,
+		AttemptCount:  view.AttemptCount,
+		RedeemedAt:    view.RedeemedAt,
+		RedeemMessage: view.RedeemMessage,
+		UpdatedAt:     view.UpdatedAt,
+	}
+}
+
 func toCardView(card *fateaidomain.Card) CardView {
 	if card == nil {
 		return CardView{}
@@ -211,6 +236,24 @@ func (s *Service) SubmitCardRedeemByGuest(ctx context.Context, orderNo, email, p
 // SubmitCardRedeemByAdmin 管理员代提交或重试单张卡密核销。
 func (s *Service) SubmitCardRedeemByAdmin(ctx context.Context, cardID uint, account, link string) (*CardView, error) {
 	return s.submitCardRedeemInternal(ctx, cardID, account, link)
+}
+
+// SubmitCardRedeemPublic 由公開自助核銷中心使用卡密查找卡片並提交核銷。
+// 卡密本身是提交者的授權憑證，回應只包含核銷狀態，不暴露本地訂單資訊。
+func (s *Service) SubmitCardRedeemPublic(ctx context.Context, cardCode, account, link string) (*PublicRedeemView, error) {
+	card, err := s.store.GetCardByCode(strings.TrimSpace(cardCode))
+	if err != nil {
+		return nil, err
+	}
+	if card == nil {
+		return nil, fateaicontract.ErrCardNotFound
+	}
+	view, err := s.submitCardRedeemInternal(ctx, card.ID, account, link)
+	if err != nil {
+		return nil, err
+	}
+	publicView := toPublicRedeemView(*view)
+	return &publicView, nil
 }
 
 // RefreshCardByUser 会员手动刷新单张卡密核销状态（带防频刷冷却）。

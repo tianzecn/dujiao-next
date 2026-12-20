@@ -577,5 +577,5 @@ func isValidVerifyLink(link string) bool {
 		return false
 	}
 	lower := strings.ToLower(trimmed)
-	return strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "http://")
+	return strings.HasPrefix(lower, "https://")
 }

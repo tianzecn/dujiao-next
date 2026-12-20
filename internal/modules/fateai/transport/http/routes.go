@@ -22,6 +22,11 @@ func RegisterAdminRoutes(admin gin.IRoutes, handler *AdminHandler) {
 	admin.POST("/fateai/sync", handler.TriggerSync)
 }
 
+// RegisterPublicRoutes 註冊不需要登入的自助核銷路由。
+func RegisterPublicRoutes(public gin.IRoutes, handler *StorefrontHandler, rateLimit gin.HandlerFunc) {
+	public.POST("/fateai/redeem", rateLimit, handler.SubmitPublicCardRedeem)
+}
+
 // RegisterUserRoutes 注册前台会员订单 FateAI 自动核销路由。
 func RegisterUserRoutes(user gin.IRoutes, handler *StorefrontHandler) {
 	user.GET("/orders/:order_no/fateai", handler.GetUserOrderFateAI)

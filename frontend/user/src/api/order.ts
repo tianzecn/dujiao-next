@@ -42,6 +42,8 @@ function withGuestAuth(input: GuestAuthInput, options: Record<string, any> = {})
 }
 
 export const userOrderAPI = {
+    publicFateAIRedeem: (data: { card_code: string; account: string; link: string }) =>
+        userApi.post('/public/fateai/redeem', data, { silentBusinessError: true }),
     preview: (data: any) => userApi.post('/orders/preview', data),
     getPaymentChannels: (data: any) => userApi.post('/order/payment-channels', data),
     create: (data: any) => userApi.post('/orders', data),

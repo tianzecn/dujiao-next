@@ -72,6 +72,11 @@ func registerStorefrontRoutes(
 	storefront := apiV1.Group("")
 	storefront.Use(middleware.ResellerTenantMiddleware(c.ResellerDomainResolver))
 	affiliateHandler := affiliatebootstrap.NewStorefrontHandler(c)
+	fateaiStorefrontHandler := fateaitransport.NewStorefrontHandler(c.FateAIService)
+	fateaiPublicRedeemRule := guestWriteRule
+	fateaiPublicRedeemRule.Prefix += ":fateai_redeem"
+	fateaiPublicRedeemRule.MaxRequests = 10
+	fateaiPublicRedeemRule.BlockSeconds = 300
 
 	// 公开接口
 	public := storefront.Group("/public")
@@ -83,10 +88,14 @@ func registerStorefrontRoutes(
 		captchatransport.RegisterPublicRoutes(public, captchatransport.NewPublicHandler(c.CaptchaService))
 		affiliatetransport.RegisterPublicRoutes(public, affiliateHandler)
 		memberleveltransport.RegisterPublicRoutes(public, publicMemberLevelHandler)
+		fateaitransport.RegisterPublicRoutes(
+			public,
+			fateaiStorefrontHandler,
+			middleware.RateLimitMiddleware(redisClient, fateaiPublicRedeemRule, middleware.KeyByIP),
+		)
 	}
 
 	// 游客接口
-	fateaiStorefrontHandler := fateaitransport.NewStorefrontHandler(c.FateAIService)
 	guest := storefront.Group("/guest")
 	guestRead := guest.Group("")
 	guestRead.Use(middleware.RateLimitMiddleware(redisClient, guestReadRule, middleware.KeyByIP))

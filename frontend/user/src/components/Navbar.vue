@@ -57,6 +57,13 @@
             {{ t('navbar.guestOrders') }}
           </router-link>
         </Button>
+        <Button as-child variant="ghost" size="sm"
+          class="hidden lg:inline-flex gap-1.5 text-muted-foreground whitespace-nowrap">
+          <router-link to="/fateai/redeem">
+            <ShieldCheck class="w-4 h-4 shrink-0 opacity-70" />
+            {{ t('navbar.redeemCenter') }}
+          </router-link>
+        </Button>
         <Button v-if="!userAuthStore.isAuthenticated" as-child variant="ghost" size="sm"
           class="hidden lg:inline-flex gap-1.5 text-muted-foreground whitespace-nowrap">
           <router-link to="/auth/login">
@@ -173,6 +180,13 @@
               {{ t('navbar.guestOrders') }}
             </router-link>
           </Button>
+          <Button as-child variant="ghost"
+            class="w-full justify-start gap-3 h-auto py-3 rounded-xl text-sm text-muted-foreground [&_svg]:size-5">
+            <router-link to="/fateai/redeem" @click="showMobileMenu = false" active-class="!bg-secondary !text-foreground">
+              <ShieldCheck class="shrink-0 opacity-60" />
+              {{ t('navbar.redeemCenter') }}
+            </router-link>
+          </Button>
 
           <!-- Logout (login/me already in bottom nav) -->
           <Button v-if="userAuthStore.isAuthenticated" variant="ghost"
@@ -213,7 +227,7 @@ import { useTheme } from '../utils/theme'
 import { getImageUrl } from '../utils/image'
 import { useNavConfig, type NavItem } from '../composables/useNavConfig'
 import {
-  Sun, Moon, ShoppingCart, ClipboardList, LogIn, User, LogOut, Languages,
+  Sun, Moon, ShoppingCart, ClipboardList, ShieldCheck, LogIn, User, LogOut, Languages,
   EllipsisVertical, X,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'

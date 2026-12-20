@@ -346,7 +346,8 @@
     "guestOrders": "Guest Lookup",
     "logout": "Logout",
     "selectLanguage": "Select Language",
-    "more": "More"
+    "more": "More",
+    "redeemCenter": "Redeem"
   },
   "toast": {
     "addedToCart": "Added to cart"
@@ -1875,5 +1876,26 @@
       "manual_review": "Manual Review",
       "voided": "Voided"
     }
+  },
+  "fateaiPublic": {
+    "eyebrow": "KYC · REDEEM CENTER",
+    "title": "Redeem a card",
+    "subtitle": "Enter your card code, account, and verification link to send a redemption request to FateAI.",
+    "cardCodeLabel": "Card code",
+    "cardCodePlaceholder": "PER-XXXX-XXXX-XXXX",
+    "cardCodeHint": "Enter the complete card code, including its prefix and separators.",
+    "accountLabel": "KYC account email or organization ID",
+    "accountPlaceholder": "user (at) example.com or organization ID",
+    "accountHint": "Use the Claude account that should receive KYC verification.",
+    "linkLabel": "Verification link",
+    "linkHelp": "How do I get one?",
+    "linkPlaceholder": "Paste the complete verification link beginning with https://",
+    "linkHint": "Generate a complete link on the official page. Links are usually single-use. Generate a new one after a failed attempt.",
+    "submit": "Submit redemption",
+    "submitting": "Submitting...",
+    "validationError": "Enter a card code, account, and a verification link beginning with https://.",
+    "submitFailed": "Redemption failed. Check the details and try again.",
+    "resultTitle": "Redemption status",
+    "privacyHint": "The verification link is used only for this redemption and is not shown publicly."
   }
 }
