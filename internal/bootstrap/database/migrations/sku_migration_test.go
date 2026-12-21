@@ -10,6 +10,7 @@ import (
 	"github.com/dujiao-next/internal/constants"
 	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
 	cartdomain "github.com/dujiao-next/internal/modules/cart/domain"
+	fateaidomain "github.com/dujiao-next/internal/modules/fateai/domain"
 	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
 
 	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
@@ -733,5 +734,201 @@ func TestEnsureProductAffiliateRateMigrationFreshInstall(t *testing.T) {
 	}
 	if !migrationDone(marker.ValueJSON) {
 		t.Fatalf("marker should be done, got %v", marker.ValueJSON)
+	}
+}
+
+// 以下 legacy 模型逐字保留修复前的 GORM 标签：未显式指定列名时，
+// GORM 会把 LocalSKUID / FateAI* 拆成 local_sk_uid、fate_a_iproduct_id 等列名。
+
+type legacyFateAIBinding struct {
+	ID                uint       `gorm:"primarykey"`
+	LocalProductID    uint       `gorm:"index;not null"`
+	LocalSKUID        uint       `gorm:"index;not null;default:0"`
+	FateAIProductID   string     `gorm:"type:varchar(64);not null;index"`
+	FateAIProductType string     `gorm:"type:varchar(32);not null;default:'kyc_card'"`
+	FateAISKU         string     `gorm:"type:varchar(64)"`
+	FateAIProductName string     `gorm:"type:varchar(128)"`
+	LastUnitPriceFen  int64      `gorm:"not null;default:0"`
+	MaxUnitPriceFen   int64      `gorm:"not null;default:0"`
+	AutoRedeemEnabled bool       `gorm:"not null;default:true"`
+	AccountFieldKey   string     `gorm:"type:varchar(64);not null;default:'account'"`
+	LinkFieldKey      string     `gorm:"type:varchar(64);not null;default:'link'"`
+	IsActive          bool       `gorm:"not null;default:true;index"`
+	CreatedAt         time.Time  `gorm:"index"`
+	UpdatedAt         time.Time  `gorm:"index"`
+	DeletedAt         *time.Time `gorm:"index"`
+}
+
+func (legacyFateAIBinding) TableName() string { return "fateai_product_bindings" }
+
+type legacyFateAIPurchase struct {
+	ID                     uint       `gorm:"primarykey"`
+	LocalOrderID           uint       `gorm:"index;not null"`
+	ParentOrderID          *uint      `gorm:"index"`
+	LocalOrderNo           string     `gorm:"type:varchar(64);index;not null"`
+	OrderItemID            uint       `gorm:"index;not null"`
+	BindingID              uint       `gorm:"index;not null"`
+	LocalProductID         uint       `gorm:"index;not null"`
+	LocalSKUID             uint       `gorm:"not null;default:0"`
+	FateAIProductID        string     `gorm:"type:varchar(64);not null"`
+	FateAIProductType      string     `gorm:"type:varchar(32);not null;default:'kyc_card'"`
+	FateAISKU              string     `gorm:"type:varchar(64)"`
+	Quantity               int        `gorm:"not null;default:1"`
+	PurchaseIdempotencyKey string     `gorm:"type:varchar(64);uniqueIndex;not null"`
+	PriceRevision          int        `gorm:"not null;default:0"`
+	ExpectedUnitPriceFen   int64      `gorm:"not null;default:0"`
+	ActualUnitPriceFen     int64      `gorm:"not null;default:0"`
+	TotalFen               int64      `gorm:"not null;default:0"`
+	FateAIOrderNo          string     `gorm:"type:varchar(64);index"`
+	Status                 string     `gorm:"type:varchar(32);not null;default:'pending';index"`
+	AutoRedeemEnabled      bool       `gorm:"not null;default:true"`
+	CheckoutAccount        string     `gorm:"type:varchar(255)"`
+	CheckoutLink           string     `gorm:"type:text"`
+	LastErrorCode          string     `gorm:"type:varchar(64)"`
+	LastErrorMessage       string     `gorm:"type:text"`
+	LastRequestID          string     `gorm:"type:varchar(128)"`
+	RetryCount             int        `gorm:"not null;default:0"`
+	NextRetryAt            *time.Time `gorm:"index"`
+	PurchasedAt            *time.Time
+	CreatedAt              time.Time  `gorm:"index"`
+	UpdatedAt              time.Time  `gorm:"index"`
+	DeletedAt              *time.Time `gorm:"index"`
+}
+
+func (legacyFateAIPurchase) TableName() string { return "fateai_purchases" }
+
+type legacyFateAICard struct {
+	ID                    uint   `gorm:"primarykey"`
+	PurchaseID            uint   `gorm:"index;not null"`
+	LocalOrderID          uint   `gorm:"index;not null"`
+	ParentOrderID         *uint  `gorm:"index"`
+	LocalOrderNo          string `gorm:"type:varchar(64);index;not null"`
+	Seq                   int    `gorm:"not null;default:1"`
+	FateAIOrderNo         string `gorm:"type:varchar(64);index;not null"`
+	FateAIProductID       string `gorm:"type:varchar(64);not null"`
+	FateAISKU             string `gorm:"type:varchar(64)"`
+	ItemType              string `gorm:"type:varchar(32);not null;default:'redeem_card'"`
+	CardCode              string `gorm:"type:varchar(128);uniqueIndex;not null"`
+	CardStatus            string `gorm:"type:varchar(32);not null;default:'unused'"`
+	ExpiresAt             *time.Time
+	RedeemState           string `gorm:"type:varchar(32);not null;default:'not_submitted';index"`
+	Retryable             bool   `gorm:"not null;default:true"`
+	AttemptCount          int    `gorm:"not null;default:0"`
+	CurrentIdempotencyKey string `gorm:"type:varchar(64)"`
+	SubmittedAccount      string `gorm:"type:varchar(255)"`
+	MaskedLink            string `gorm:"type:varchar(255)"`
+	UpstreamOrderNo       string `gorm:"type:varchar(64)"`
+	RedeemMessage         string `gorm:"type:text"`
+	RedeemedAccount       string `gorm:"type:varchar(255)"`
+	RedeemedAt            *time.Time
+	AttemptsJSON          string `gorm:"type:text"`
+	LastErrorCode         string `gorm:"type:varchar(64)"`
+	LastErrorMessage      string `gorm:"type:text"`
+	LastRequestID         string `gorm:"type:varchar(128)"`
+	LastUpstreamUpdatedAt *time.Time
+	LastPolledAt          *time.Time
+	CreatedAt             time.Time  `gorm:"index"`
+	UpdatedAt             time.Time  `gorm:"index"`
+	DeletedAt             *time.Time `gorm:"index"`
+}
+
+func (legacyFateAICard) TableName() string { return "fateai_cards" }
+
+func TestEnsureFateAIColumnNamesMigrationRenamesLegacyColumns(t *testing.T) {
+	db := setupRegistryMigrationTestDB(t)
+	if err := db.AutoMigrate(&legacyFateAIBinding{}, &legacyFateAIPurchase{}, &legacyFateAICard{}); err != nil {
+		t.Fatalf("create legacy schema: %v", err)
+	}
+	migrator := db.Migrator()
+	for _, item := range fateAILegacyColumnRenames {
+		for _, column := range item.columns {
+			if !migrator.HasColumn(item.model, column[0]) {
+				t.Fatalf("legacy schema of %T missing column %s", item.model, column[0])
+			}
+		}
+	}
+
+	legacyBinding := legacyFateAIBinding{LocalProductID: 1, LocalSKUID: 11, FateAIProductID: "persona-single", FateAISKU: "persona", IsActive: true}
+	if err := db.Create(&legacyBinding).Error; err != nil {
+		t.Fatalf("seed legacy binding: %v", err)
+	}
+	legacyCard := legacyFateAICard{PurchaseID: 1, LocalOrderID: 7, LocalOrderNo: "DJ0001", FateAIOrderNo: "FW0001", FateAIProductID: "persona-single", CardCode: "PER-0001"}
+	if err := db.Create(&legacyCard).Error; err != nil {
+		t.Fatalf("seed legacy card: %v", err)
+	}
+
+	for i := 0; i < 2; i++ {
+		if err := ensureFateAIColumnNamesMigration(); err != nil {
+			t.Fatalf("migration run %d: %v", i+1, err)
+		}
+	}
+	if err := db.AutoMigrate(&fateaidomain.Binding{}, &fateaidomain.Purchase{}, &fateaidomain.Card{}); err != nil {
+		t.Fatalf("automigrate after rename: %v", err)
+	}
+
+	for _, item := range fateAILegacyColumnRenames {
+		for _, column := range item.columns {
+			if migrator.HasColumn(item.model, column[0]) {
+				t.Errorf("%T still has legacy column %s", item.model, column[0])
+			}
+			if !migrator.HasColumn(item.model, column[1]) {
+				t.Errorf("%T missing column %s", item.model, column[1])
+			}
+		}
+		assertModelIndexesExist(t, db, item.model)
+	}
+
+	var binding fateaidomain.Binding
+	if err := db.Where("local_sku_id = ?", 11).First(&binding).Error; err != nil {
+		t.Fatalf("query binding by local_sku_id: %v", err)
+	}
+	if binding.ID != legacyBinding.ID || binding.FateAIProductID != "persona-single" || binding.FateAISKU != "persona" {
+		t.Fatalf("binding data not preserved: %+v", binding)
+	}
+	var card fateaidomain.Card
+	if err := db.Where("fateai_order_no = ?", "FW0001").First(&card).Error; err != nil {
+		t.Fatalf("query card by fateai_order_no: %v", err)
+	}
+	if card.CardCode != "PER-0001" || card.FateAIProductID != "persona-single" {
+		t.Fatalf("card data not preserved: %+v", card)
+	}
+
+	purchase := fateaidomain.Purchase{
+		LocalOrderID:           8,
+		LocalOrderNo:           "DJ0002",
+		OrderItemID:            80,
+		BindingID:              binding.ID,
+		LocalProductID:         1,
+		LocalSKUID:             11,
+		FateAIProductID:        "persona-single",
+		PurchaseIdempotencyKey: "order-8-80",
+	}
+	if err := db.Create(&purchase).Error; err != nil {
+		t.Fatalf("insert purchase after migration: %v", err)
+	}
+	if err := db.Model(&fateaidomain.Purchase{}).Where("id = ?", purchase.ID).
+		Updates(map[string]interface{}{"fateai_order_no": "FW0002", "updated_at": time.Now()}).Error; err != nil {
+		t.Fatalf("update purchase fateai_order_no: %v", err)
+	}
+}
+
+func TestEnsureFateAIColumnNamesMigrationSkipsFreshSchema(t *testing.T) {
+	db := setupRegistryMigrationTestDB(t)
+	if err := ensureFateAIColumnNamesMigration(); err != nil {
+		t.Fatalf("migration without tables: %v", err)
+	}
+	if err := db.AutoMigrate(&fateaidomain.Binding{}, &fateaidomain.Purchase{}, &fateaidomain.Card{}); err != nil {
+		t.Fatalf("automigrate: %v", err)
+	}
+	if err := ensureFateAIColumnNamesMigration(); err != nil {
+		t.Fatalf("migration on fresh schema: %v", err)
+	}
+	for _, item := range fateAILegacyColumnRenames {
+		for _, column := range item.columns {
+			if !db.Migrator().HasColumn(item.model, column[1]) {
+				t.Errorf("%T missing column %s", item.model, column[1])
+			}
+		}
+		assertModelIndexesExist(t, db, item.model)
 	}
 }

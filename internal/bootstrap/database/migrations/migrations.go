@@ -13,6 +13,7 @@ import (
 
 	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
 	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	fateaidomain "github.com/dujiao-next/internal/modules/fateai/domain"
 	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
 	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
 	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
@@ -952,4 +953,70 @@ func ensureCategoryParentMigration() error {
 		},
 	}
 	return gormdb.DB.Save(&doneMarker).Error
+}
+
+// fateAILegacyColumnRename 描述一张 FateAI 表需要从旧列名迁移到新列名的内容。
+type fateAILegacyColumnRename struct {
+	model interface{}
+	// columns 为 {旧列名, 新列名}。
+	columns [][2]string
+}
+
+// fateAILegacyColumnRenames 列出早期 FateAI 模型未显式指定列名时，GORM 命名策略把
+// LocalSKUID / FateAI* 字段拆成的错误列名（如 local_sk_uid、fate_a_iproduct_id）。
+// 仓储层的原生条件与 map 更新使用的是 local_sku_id、fateai_* 列名，旧库必须先改名才能读写。
+var fateAILegacyColumnRenames = []fateAILegacyColumnRename{
+	{
+		model: &fateaidomain.Binding{},
+		columns: [][2]string{
+			{"local_sk_uid", "local_sku_id"},
+			{"fate_a_iproduct_id", "fateai_product_id"},
+			{"fate_a_iproduct_type", "fateai_product_type"},
+			{"fate_aisku", "fateai_sku"},
+			{"fate_a_iproduct_name", "fateai_product_name"},
+		},
+	},
+	{
+		model: &fateaidomain.Purchase{},
+		columns: [][2]string{
+			{"local_sk_uid", "local_sku_id"},
+			{"fate_a_iproduct_id", "fateai_product_id"},
+			{"fate_a_iproduct_type", "fateai_product_type"},
+			{"fate_aisku", "fateai_sku"},
+			{"fate_ai_order_no", "fateai_order_no"},
+		},
+	},
+	{
+		model: &fateaidomain.Card{},
+		columns: [][2]string{
+			{"fate_ai_order_no", "fateai_order_no"},
+			{"fate_a_iproduct_id", "fateai_product_id"},
+			{"fate_aisku", "fateai_sku"},
+		},
+	},
+}
+
+// ensureFateAIColumnNamesMigration 必须在 AutoMigrate 之前执行：否则 AutoMigrate 会按新列名
+// 另建一列，而旧的 NOT NULL 列仍留在表里，导致后续写入失败。迁移是幂等的，新库直接跳过。
+// GORM 默认索引名由 Go 字段名生成，与列名无关，改列名后原索引会随列迁移且名称不变。
+func ensureFateAIColumnNamesMigration() error {
+	if gormdb.DB == nil {
+		return errors.New("database is not initialized")
+	}
+	migrator := gormdb.DB.Migrator()
+	for _, item := range fateAILegacyColumnRenames {
+		if !migrator.HasTable(item.model) {
+			continue
+		}
+		for _, column := range item.columns {
+			oldName, newName := column[0], column[1]
+			if !migrator.HasColumn(item.model, oldName) || migrator.HasColumn(item.model, newName) {
+				continue
+			}
+			if err := migrator.RenameColumn(item.model, oldName, newName); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

@@ -65,11 +65,11 @@ func (Config) TableName() string {
 type Binding struct {
 	ID                uint       `gorm:"primarykey" json:"id"`
 	LocalProductID    uint       `gorm:"index;not null" json:"local_product_id"`
-	LocalSKUID        uint       `gorm:"index;not null;default:0" json:"local_sku_id"`
-	FateAIProductID   string     `gorm:"type:varchar(64);not null;index" json:"fateai_product_id"`
-	FateAIProductType string     `gorm:"type:varchar(32);not null;default:'kyc_card'" json:"fateai_product_type"`
-	FateAISKU         string     `gorm:"type:varchar(64)" json:"fateai_sku"`
-	FateAIProductName string     `gorm:"type:varchar(128)" json:"fateai_product_name"`
+	LocalSKUID        uint       `gorm:"column:local_sku_id;index;not null;default:0" json:"local_sku_id"`
+	FateAIProductID   string     `gorm:"column:fateai_product_id;type:varchar(64);not null;index" json:"fateai_product_id"`
+	FateAIProductType string     `gorm:"column:fateai_product_type;type:varchar(32);not null;default:'kyc_card'" json:"fateai_product_type"`
+	FateAISKU         string     `gorm:"column:fateai_sku;type:varchar(64)" json:"fateai_sku"`
+	FateAIProductName string     `gorm:"column:fateai_product_name;type:varchar(128)" json:"fateai_product_name"`
 	LastUnitPriceFen  int64      `gorm:"not null;default:0" json:"last_unit_price_fen"`
 	MaxUnitPriceFen   int64      `gorm:"not null;default:0" json:"max_unit_price_fen"`
 	AutoRedeemEnabled bool       `gorm:"not null;default:true" json:"auto_redeem_enabled"`
@@ -94,17 +94,17 @@ type Purchase struct {
 	OrderItemID            uint       `gorm:"index;not null" json:"order_item_id"`
 	BindingID              uint       `gorm:"index;not null" json:"binding_id"`
 	LocalProductID         uint       `gorm:"index;not null" json:"local_product_id"`
-	LocalSKUID             uint       `gorm:"not null;default:0" json:"local_sku_id"`
-	FateAIProductID        string     `gorm:"type:varchar(64);not null" json:"fateai_product_id"`
-	FateAIProductType      string     `gorm:"type:varchar(32);not null;default:'kyc_card'" json:"fateai_product_type"`
-	FateAISKU              string     `gorm:"type:varchar(64)" json:"fateai_sku"`
+	LocalSKUID             uint       `gorm:"column:local_sku_id;not null;default:0" json:"local_sku_id"`
+	FateAIProductID        string     `gorm:"column:fateai_product_id;type:varchar(64);not null" json:"fateai_product_id"`
+	FateAIProductType      string     `gorm:"column:fateai_product_type;type:varchar(32);not null;default:'kyc_card'" json:"fateai_product_type"`
+	FateAISKU              string     `gorm:"column:fateai_sku;type:varchar(64)" json:"fateai_sku"`
 	Quantity               int        `gorm:"not null;default:1" json:"quantity"`
 	PurchaseIdempotencyKey string     `gorm:"type:varchar(64);uniqueIndex;not null" json:"purchase_idempotency_key"`
 	PriceRevision          int        `gorm:"not null;default:0" json:"price_revision"`
 	ExpectedUnitPriceFen   int64      `gorm:"not null;default:0" json:"expected_unit_price_fen"`
 	ActualUnitPriceFen     int64      `gorm:"not null;default:0" json:"actual_unit_price_fen"`
 	TotalFen               int64      `gorm:"not null;default:0" json:"total_fen"`
-	FateAIOrderNo          string     `gorm:"type:varchar(64);index" json:"fateai_order_no,omitempty"`
+	FateAIOrderNo          string     `gorm:"column:fateai_order_no;type:varchar(64);index" json:"fateai_order_no,omitempty"`
 	Status                 string     `gorm:"type:varchar(32);not null;default:'pending';index" json:"status"`
 	AutoRedeemEnabled      bool       `gorm:"not null;default:true" json:"auto_redeem_enabled"`
 	CheckoutAccount        string     `gorm:"type:varchar(255)" json:"checkout_account,omitempty"`
@@ -132,9 +132,9 @@ type Card struct {
 	ParentOrderID         *uint      `gorm:"index" json:"parent_order_id,omitempty"`
 	LocalOrderNo          string     `gorm:"type:varchar(64);index;not null" json:"local_order_no"`
 	Seq                   int        `gorm:"not null;default:1" json:"seq"`
-	FateAIOrderNo         string     `gorm:"type:varchar(64);index;not null" json:"fateai_order_no"`
-	FateAIProductID       string     `gorm:"type:varchar(64);not null" json:"fateai_product_id"`
-	FateAISKU             string     `gorm:"type:varchar(64)" json:"fateai_sku"`
+	FateAIOrderNo         string     `gorm:"column:fateai_order_no;type:varchar(64);index;not null" json:"fateai_order_no"`
+	FateAIProductID       string     `gorm:"column:fateai_product_id;type:varchar(64);not null" json:"fateai_product_id"`
+	FateAISKU             string     `gorm:"column:fateai_sku;type:varchar(64)" json:"fateai_sku"`
 	ItemType              string     `gorm:"type:varchar(32);not null;default:'redeem_card'" json:"item_type"`
 	CardCode              string     `gorm:"type:varchar(128);uniqueIndex;not null" json:"card_code"`
 	CardStatus            string     `gorm:"type:varchar(32);not null;default:'unused'" json:"card_status"`
