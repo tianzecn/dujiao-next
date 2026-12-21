@@ -113,7 +113,7 @@ func (a *Adapter) EnsureOptionalKYCFormSchema(productID uint, accountKey, linkKe
 			}
 		case []jsonmap.JSON:
 			for _, item := range typed {
-				existingFields = append(existingFields, item)
+				existingFields = append(existingFields, map[string]interface{}(item))
 				if key, ok := item["key"].(string); ok {
 					existingKeys[strings.ToLower(strings.TrimSpace(key))] = struct{}{}
 				}
@@ -121,17 +121,19 @@ func (a *Adapter) EnsureOptionalKYCFormSchema(productID uint, accountKey, linkKe
 		}
 	}
 
+	// NormalizeSchema 只接受 map[string]interface{} 形式的字段与多语言文案（与 JSON 解码结果一致），
+	// 不能用 jsonmap.JSON 这类具名 map 类型，否则会被判定为 schema 无效。
 	changed := false
 	if _, exists := existingKeys[accountKey]; !exists {
-		existingFields = append(existingFields, jsonmap.JSON{
+		existingFields = append(existingFields, map[string]interface{}{
 			"key":  accountKey,
 			"type": "text",
-			"label": jsonmap.JSON{
+			"label": map[string]interface{}{
 				"zh-CN": "Claude 账号（选填，填写后付款自动核销）",
 				"zh-TW": "Claude 帳號（選填，填寫後付款自動核銷）",
 				"en-US": "Claude Account (Optional, auto-redeem after payment)",
 			},
-			"placeholder": jsonmap.JSON{
+			"placeholder": map[string]interface{}{
 				"zh-CN": "例如 customer@example.com（可留空，付款后在订单页提交）",
 				"zh-TW": "例如 customer@example.com（可留空，付款後在訂單頁提交）",
 				"en-US": "e.g. customer@example.com (optional, can submit after payment)",
@@ -141,15 +143,15 @@ func (a *Adapter) EnsureOptionalKYCFormSchema(productID uint, accountKey, linkKe
 		changed = true
 	}
 	if _, exists := existingKeys[linkKey]; !exists {
-		existingFields = append(existingFields, jsonmap.JSON{
+		existingFields = append(existingFields, map[string]interface{}{
 			"key":  linkKey,
 			"type": "textarea",
-			"label": jsonmap.JSON{
+			"label": map[string]interface{}{
 				"zh-CN": "KYC 验证长链接（选填，填写后付款自动核销）",
 				"zh-TW": "KYC 驗證長連結（選填，填寫後付款自動核銷）",
 				"en-US": "KYC Verification Link (Optional, auto-redeem after payment)",
 			},
-			"placeholder": jsonmap.JSON{
+			"placeholder": map[string]interface{}{
 				"zh-CN": "粘贴以 https:// 开头的完整验证链接（可留空，付款后在订单页提交）",
 				"zh-TW": "貼上以 https:// 開頭的完整驗證連結（可留空，付款後在訂單頁提交）",
 				"en-US": "Paste full https:// verification link (optional, can submit after payment)",
